@@ -14,10 +14,10 @@ COPY package.json ./
 COPY pnpm-workspace.yaml ./
 COPY tsconfig.base.json ./
 
-COPY services/service-template/package*.json ./services/service-template/
-COPY services/service-template/jest.config.js ./services/service-template/
-COPY services/service-template/tsconfig.json ./services/service-template/
-COPY services/service-template/src ./services/service-template/src/
+COPY services/infra/service-template/package*.json ./services/infra/service-template/
+COPY services/infra/service-template/jest.config.js ./services/infra/service-template/
+COPY services/infra/service-template/tsconfig.json ./services/infra/service-template/
+COPY services/infra/service-template/src ./services/infra/service-template/src/
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -37,7 +37,7 @@ FROM base AS deps
 RUN pnpm fetch
 RUN pnpm install --offline --frozen-lockfile --ignore-scripts
 
-RUN mkdir -p ./services/service-template/src/contracts/proto
+RUN mkdir -p ./services/infra/service-template/src/contracts/proto
 RUN pnpm --filter service-template proto:generate
 
 RUN pnpm --filter @shared/logger build
@@ -48,7 +48,7 @@ RUN pnpm --filter @shared/errors build
 # ---------- DEV ----------
 FROM deps AS dev
 
-COPY services/service-template/tsconfig.test.json ./services/service-template/
+COPY services/infra/service-template/tsconfig.test.json ./services/infra/service-template/
 
 ENV NODE_ENV=development
 
