@@ -14,12 +14,12 @@ COPY package.json ./
 COPY pnpm-workspace.yaml ./
 COPY tsconfig.base.json ./
 
-COPY services/infra/service-template/package*.json ./services/infra/service-template/
-COPY services/infra/service-template/jest.config.js ./services/infra/service-template/
-COPY services/infra/service-template/jest.setup.ts ./services/infra/service-template/
-COPY services/infra/service-template/tsconfig.json ./services/infra/service-template/
-COPY services/infra/service-template/jest.setup.ts ./services/infra/service-template/
-COPY services/infra/service-template/src ./services/infra/service-template/src/
+COPY services/infra/infrastructure-telemetry-mcp/package*.json ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/jest.config.js ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/jest.setup.ts ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/tsconfig.json ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/jest.setup.ts ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/src ./services/infra/infrastructure-telemetry-mcp/src/
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -38,8 +38,8 @@ FROM base AS deps
 RUN pnpm fetch
 RUN pnpm install --offline --frozen-lockfile --ignore-scripts
 
-RUN mkdir -p ./services/infra/service-template/src/contracts/proto
-RUN pnpm --filter service-template proto:generate
+RUN mkdir -p ./services/infra/infrastructure-telemetry-mcp/src/contracts/proto
+RUN pnpm --filter infrastructure-telemetry-mcp proto:generate
 
 RUN pnpm --filter @shared/logger build
 RUN pnpm --filter @shared/cache-store build
@@ -53,12 +53,12 @@ RUN pnpm --filter @shared/errors proto:generate
 RUN pnpm --filter @shared/errors build
 RUN pnpm --filter @shared/otel build
 
-RUN pnpm --filter service-template prisma:generate
+RUN pnpm --filter infrastructure-telemetry-mcp prisma:generate
 
 # ---------- DEV ----------
 FROM deps AS dev
 
-COPY services/infra/service-template/tsconfig.test.json ./services/infra/service-template/
+COPY services/infra/infrastructure-telemetry-mcp/tsconfig.test.json ./services/infra/infrastructure-telemetry-mcp/
 
 ENV NODE_ENV=development
 
@@ -68,7 +68,7 @@ USER node
 
 EXPOSE 50051
 
-CMD ["pnpm", "--filter", "service-template", "dev"]
+CMD ["pnpm", "--filter", "infrastructure-telemetry-mcp", "dev"]
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
   CMD nc -z localhost 50051 || exit 1
@@ -78,9 +78,9 @@ FROM deps AS build
 
 ENV NODE_ENV=production
 
-RUN pnpm --filter service-template build
+RUN pnpm --filter infrastructure-telemetry-mcp build
 
-RUN pnpm --filter service-template deploy /deploy --prod
+RUN pnpm --filter infrastructure-telemetry-mcp deploy /deploy --prod
 
 # ---------- PROD ----------
 FROM node:22-slim AS prod
@@ -128,6 +128,6 @@ RUN printf "%s\n" "$VERSION" > VERSION
 
 LABEL org.opencontainers.image.version="$VERSION"
 
-WORKDIR /usr/src/app/services/infra/service-template
+WORKDIR /usr/src/app/services/infra/infrastructure-telemetry-mcp
 
-CMD ["pnpm", "--filter", "service-template", "migrate:deploy"]
+CMD ["pnpm", "--filter", "infrastructure-telemetry-mcp", "migrate:deploy"]

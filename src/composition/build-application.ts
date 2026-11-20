@@ -14,7 +14,7 @@ import authConfig from "../infrastructure/auth/config";
 import AuthService from "../infrastructure/auth/service";
 import messageConfig from "../infrastructure/message/configs/message.config";
 import messageProducersConfig from "../infrastructure/message/configs/producers.config";
-import ServiceTemplateHandler from "../infrastructure/grpc/handlers/service-template.handler";
+import InfrastructureTelemetryMcpHandler from "../infrastructure/grpc/handlers/infrastructure-telemetry-mcp.handler";
 
 function buildApplication() {
     const authService = new AuthService(authConfig);
@@ -28,10 +28,10 @@ function buildApplication() {
     const livezUseCase = new LivezUseCase;
     const readyzUseCase = new ReadyzUseCase;
 
-    const serviceTemplateHandler = new ServiceTemplateHandler();
+    const infrastructureTelemetryMcpHandler = new InfrastructureTelemetryMcpHandler();
     const healthHandler = new HealthHandler(healthUseCase, statusUseCase, livezUseCase, readyzUseCase);
 
-    const grpcService = new GrpcService(grpcConfig.port, serviceTemplateHandler, healthHandler);
+    const grpcService = new GrpcService(grpcConfig.port, infrastructureTelemetryMcpHandler, healthHandler);
     return new Application(grpcService, dbService, jobService, messageService);
 }
 

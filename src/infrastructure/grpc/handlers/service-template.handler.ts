@@ -8,11 +8,11 @@ import StatusUseCase from "../../../application/use-cases/health/status";
 import LivezUseCase from "../../../application/use-cases/health/livez";
 import ReadyzUseCase from "../../../application/use-cases/health/readyz";
 
-export class ServiceTemplateHandler {
+export class InfrastructureTelemetryMcpHandler {
     constructor(
     ) {
     }
 
 }
 
-export default ServiceTemplateHandler;
+export default InfrastructureTelemetryMcpHandler;

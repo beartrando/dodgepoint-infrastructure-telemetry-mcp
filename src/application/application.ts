@@ -31,12 +31,12 @@ export class Application {
             await this.dbService.start();
             await this.grpcService.start();
             logger.info(
-                '🚀 ServiceTemplate service started',
+                '🚀 InfrastructureTelemetryMcp service started',
             );
         } catch (err) {
             logger.error(
                 {err},
-                '💥 Failed to start ServiceTemplate service',
+                '💥 Failed to start InfrastructureTelemetryMcp service',
             );
             process.exit(1);
         }
