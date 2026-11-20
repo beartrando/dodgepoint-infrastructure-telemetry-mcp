@@ -40,7 +40,7 @@ export const config: AppConfig = {
   elasticsearchUrl: env("ELASTICSEARCH_URL", "http://elasticsearch:9200"),
   elasticsearchIndex: env(
     "ELASTICSEARCH_MESSAGES_INDEX",
-    env("ELASTICSEARCH_INDEX", "service-messages"),
+    env("ELASTICSEARCH_INDEX", "tic-tac-toe-uat.service-messages"),
   ),
   elasticsearchUsername: env(
     "ELASTICSEARCH_USERNAME",
