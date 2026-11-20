@@ -3,53 +3,28 @@
   "main": "dist/app.js",
   "scripts": {
     "dev": "nodemon --watch src --watch ../../shared/ --exec ts-node -r tsconfig-paths/register src/app.ts",
-    "stage": "ts-node-dev --respawn --transpile-only src/app.ts",
     "build": "tsc -p tsconfig.json",
-    "prisma:generate": "npx prisma generate",
-    "proto:generate": "pnpm exec protoc --plugin=protoc-gen-ts_proto=./node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=src/contracts/proto --ts_proto_opt=outputServices=grpc-js,useExactTypes=false,esModuleInterop=true --proto_path=../../../proto/ ../../../proto/*.proto ../../../proto/**/*.proto",
     "start": "node ./dist/app.js",
-    "migrate": "prisma migrate dev",
-    "migrate:deploy": "prisma migrate deploy",
-    "migrate:reset": "prisma migrate reset",
-    "seed": "tsx src/infrastructure/db/seeds/seed.ts",
-    "test": "jest"
+    "test": "jest",
+    "proto:generate": "echo \"No proto files\"",
+    "prisma:generate": "echo \"No Prisma schema\""
   },
   "devDependencies": {
-    "@types/amqplib": "^0.10.8",
+    "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/supertest": "^7.2.0",
-    "fast-glob": "^3.3.3",
+    "@types/node": "^22.0.0",
     "jest": "^30.3.0",
     "nodemon": "^3.1.14",
-    "supertest": "^7.2.2",
     "ts-jest": "^29.4.9",
-    "prisma": "^6.19.3",
     "ts-node": "^10.9.2",
-    "ts-node-dev": "^2.0.0",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^6.0.2",
-    "@types/ioredis": "^5.0.0",
-    "ts-proto": "^2.11.6",
-    "@types/bcrypt": "^6.0.0"
+    "typescript": "^6.0.2"
   },
   "dependencies": {
-    "@grpc/grpc-js": "^1.14.3",
-    "@bufbuild/protobuf": "^2.11.0",
-    "@shared/grpc-client-manager": "workspace:*",
-    "@shared/kafka-manager": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@shared/logger": "workspace:*",
-    "@shared/pg-boss-manager": "workspace:*",
-    "@shared/errors": "workspace:*",
-    "@prisma/client": "^6.19.3",
-    "ioredis": "^5.10.1",
-    "pg-boss": "^12.15.0",
-    "jsonwebtoken": "^9.0.3",
-    "kafkajs": "^2.2.4",
-    "bcrypt": "^6.0.0",
-    "@shared/otel": "workspace:*"
-  },
-  "prisma": {
-    "schema": "./src/infrastructure/db/prisma/schema.prisma"
+    "@shared/otel": "workspace:*",
+    "express": "^5.2.1",
+    "zod": "^4.0.0"
   }
 }

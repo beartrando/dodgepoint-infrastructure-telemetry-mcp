@@ -1,53 +1,31 @@
 import logger from "@shared/logger";
-import GrpcService from "../infrastructure/grpc/service";
-import DbService from "../infrastructure/db/service";
-import JobService from "../infrastructure/job/service";
-import MessageService from "../infrastructure/message/service";
+import { HttpServer } from "../http/server";
 
 export class Application {
-    constructor(
-        private readonly grpcService: GrpcService,
-        private readonly dbService: DbService,
-        private readonly jobService: JobService,
-        private readonly messageService: MessageService,
-    ) {
+  constructor(private readonly httpServer: HttpServer) {}
+
+  async start(): Promise<void> {
+    const shutdown = async () => {
+      logger.info("Shutting down...");
+      await this.stop();
+      process.exit(0);
+    };
+
+    process.on("SIGINT", shutdown);
+    process.on("SIGTERM", shutdown);
+
+    try {
+      await this.httpServer.start();
+      logger.info("Infrastructure Telemetry MCP service started");
+    } catch (err) {
+      logger.error({ err }, "Failed to start Infrastructure Telemetry MCP service");
+      process.exit(1);
     }
+  }
 
-    async start(): Promise<void> {
-        const shutdown = async () => {
-            logger.info("🛑 Shutting down...");
-
-            await this.stop();
-
-            process.exit(0);
-        };
-
-        process.on("SIGINT", shutdown);
-        process.on("SIGTERM", shutdown);
-
-        try {
-            await this.messageService.start();
-            await this.jobService.start();
-            await this.dbService.start();
-            await this.grpcService.start();
-            logger.info(
-                '🚀 InfrastructureTelemetryMcp service started',
-            );
-        } catch (err) {
-            logger.error(
-                {err},
-                '💥 Failed to start InfrastructureTelemetryMcp service',
-            );
-            process.exit(1);
-        }
-    }
-
-    async stop() {
-        await this.grpcService.stop();
-        await this.dbService.stop();
-        await this.jobService.stop();
-        await this.messageService.stop();
-    }
+  async stop(): Promise<void> {
+    await this.httpServer.stop();
+  }
 }
 
 export default Application;
