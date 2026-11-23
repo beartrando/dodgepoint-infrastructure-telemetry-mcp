@@ -85,15 +85,15 @@ RUN pnpm --filter infrastructure-telemetry-mcp build
 
 RUN pnpm --filter infrastructure-telemetry-mcp deploy /deploy --prod
 
-RUN GENERATED_PRISMA_DIR=$(dirname "$(find /usr/src/app/node_modules/.pnpm -path "*/.prisma/client/default.js" | head -1)") \
-    && PRISMA_PKG_DIR=$(find /deploy/node_modules/.pnpm -type d -name client -path "*@prisma*" | head -1) \
-    && NODE_MODULES_DIR=$(dirname "$(dirname "$PRISMA_PKG_DIR")") \
-    && mkdir -p "$NODE_MODULES_DIR/.prisma" \
-    && rm -rf "$NODE_MODULES_DIR/.prisma/client" \
-    && cp -r "$GENERATED_PRISMA_DIR" "$NODE_MODULES_DIR/.prisma/client" \
-    && mkdir -p /deploy/node_modules/.prisma \
-    && rm -rf /deploy/node_modules/.prisma/client \
-    && cp -r "$GENERATED_PRISMA_DIR" /deploy/node_modules/.prisma/client
+#RUN GENERATED_PRISMA_DIR=$(dirname "$(find /usr/src/app/node_modules/.pnpm -path "*/.prisma/client/default.js" | head -1)") \
+#    && PRISMA_PKG_DIR=$(find /deploy/node_modules/.pnpm -type d -name client -path "*@prisma*" | head -1) \
+#    && NODE_MODULES_DIR=$(dirname "$(dirname "$PRISMA_PKG_DIR")") \
+#    && mkdir -p "$NODE_MODULES_DIR/.prisma" \
+#    && rm -rf "$NODE_MODULES_DIR/.prisma/client" \
+#    && cp -r "$GENERATED_PRISMA_DIR" "$NODE_MODULES_DIR/.prisma/client" \
+#    && mkdir -p /deploy/node_modules/.prisma \
+#    && rm -rf /deploy/node_modules/.prisma/client \
+#    && cp -r "$GENERATED_PRISMA_DIR" /deploy/node_modules/.prisma/client
 
 
 # ---------- PROD ----------
