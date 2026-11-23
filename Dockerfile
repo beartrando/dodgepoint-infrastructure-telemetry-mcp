@@ -14,11 +14,11 @@ COPY package.json ./
 COPY pnpm-workspace.yaml ./
 COPY tsconfig.base.json ./
 
-COPY services/infra/infrastructure-telemetry-mp/package*.json ./services/infra/infrastructure-telemetry-mp/
-COPY services/infra/infrastructure-telemetry-mp/jest.config.js ./services/infra/infrastructure-telemetry-mp/
-COPY services/infra/infrastructure-telemetry-mp/jest.setup.ts ./services/infra/infrastructure-telemetry-mp/
-COPY services/infra/infrastructure-telemetry-mp/tsconfig.json ./services/infra/infrastructure-telemetry-mp/
-COPY services/infra/infrastructure-telemetry-mp/src ./services/infra/infrastructure-telemetry-mp/src/
+COPY services/infra/infrastructure-telemetry-mcp/package*.json ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/jest.config.js ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/jest.setup.ts ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/tsconfig.json ./services/infra/infrastructure-telemetry-mcp/
+COPY services/infra/infrastructure-telemetry-mcp/src ./services/infra/infrastructure-telemetry-mcp/src/
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -37,8 +37,8 @@ FROM base AS deps
 RUN pnpm fetch
 RUN pnpm install --offline --frozen-lockfile --ignore-scripts
 
-RUN mkdir -p ./services/infra/infrastructure-telemetry-mp/src/contracts/proto
-RUN pnpm --filter infrastructure-telemetry-mp proto:generate
+RUN mkdir -p ./services/infra/infrastructure-telemetry-mcp/src/contracts/proto
+RUN pnpm --filter infrastructure-telemetry-mcp proto:generate
 
 RUN pnpm --filter @shared/logger build
 RUN pnpm --filter @shared/cache-store build
@@ -55,12 +55,12 @@ RUN pnpm --filter @shared/otel build
 RUN rm -rf node_modules \
     && pnpm install --offline --frozen-lockfile --ignore-scripts
 
-RUN pnpm --filter infrastructure-telemetry-mp prisma:generate
+RUN pnpm --filter infrastructure-telemetry-mcp prisma:generate
 
 # ---------- DEV ----------
 FROM deps AS dev
 
-COPY services/infra/infrastructure-telemetry-mp/tsconfig.test.json ./services/infra/infrastructure-telemetry-mp/
+COPY services/infra/infrastructure-telemetry-mcp/tsconfig.test.json ./services/infra/infrastructure-telemetry-mcp/
 
 ENV NODE_ENV=development
 
@@ -70,7 +70,7 @@ USER node
 
 EXPOSE 50051
 
-CMD ["pnpm", "--filter", "infrastructure-telemetry-mp", "dev"]
+CMD ["pnpm", "--filter", "infrastructure-telemetry-mcp", "dev"]
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
     CMD nc -z localhost 50051 || exit 1
@@ -81,9 +81,9 @@ FROM deps AS build
 
 ENV NODE_ENV=production
 
-RUN pnpm --filter infrastructure-telemetry-mp build
+RUN pnpm --filter infrastructure-telemetry-mcp build
 
-RUN pnpm --filter infrastructure-telemetry-mp deploy /deploy --prod
+RUN pnpm --filter infrastructure-telemetry-mcp deploy /deploy --prod
 
 RUN GENERATED_PRISMA_DIR=$(dirname "$(find /usr/src/app/node_modules/.pnpm -path "*/.prisma/client/default.js" | head -1)") \
     && PRISMA_PKG_DIR=$(find /deploy/node_modules/.pnpm -type d -name client -path "*@prisma*" | head -1) \
@@ -147,15 +147,15 @@ WORKDIR /usr/src/app
 
 # Только зависимости workspace, необходимые Prisma CLI
 COPY --from=build /usr/src/app/node_modules ./node_modules
-COPY --from=build /usr/src/app/services/infra/infrastructure-telemetry-mp/node_modules ./services/infra/infrastructure-telemetry-mp/node_modules
+COPY --from=build /usr/src/app/services/infra/infrastructure-telemetry-mcp/node_modules ./services/infra/infrastructure-telemetry-mcp/node_modules
 
 # Только схема и миграции
-COPY services/infra/infrastructure-telemetry-mp/src/infrastructure/db/prisma ./services/infra/infrastructure-telemetry-mp/src/infrastructure/db/prisma
+COPY services/infra/infrastructure-telemetry-mcp/src/infrastructure/db/prisma ./services/infra/infrastructure-telemetry-mcp/src/infrastructure/db/prisma
 
 RUN printf "%s\n" "$VERSION" > VERSION
 
 LABEL org.opencontainers.image.version="$VERSION"
 
-WORKDIR /usr/src/app/services/infra/infrastructure-telemetry-mp
+WORKDIR /usr/src/app/services/infra/infrastructure-telemetry-mcp
 
 CMD ["./node_modules/.bin/prisma", "migrate", "deploy", "--schema=src/infrastructure/db/prisma/schema.prisma"]
