@@ -41,7 +41,7 @@ http://<host>:3000/mcp
 | `REQUEST_TIMEOUT` | `10000` | External request timeout (ms) |
 | `MAX_RESULTS` | `100` | Max results per query |
 | `ELASTICSEARCH_URL` | `http://elasticsearch:9200` | Elasticsearch URL |
-| `ELASTICSEARCH_MESSAGES_INDEX` | `tic-tac-toe-uat.service-messages` | Logs index |
+| `ELASTICSEARCH_MESSAGES_INDEX` | `dodgepoint-uat.service-messages` | Logs index |
 | `ELASTICSEARCH_USERNAME` | `elastic` | Elasticsearch user |
 | `ELASTICSEARCH_PASSWORD` | `changeme` | Elasticsearch password |
 | `PROMETHEUS_URL` | `http://prometheus:9090` | Prometheus URL |
